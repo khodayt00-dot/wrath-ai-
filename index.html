@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>WRATH AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Vazirmatn', sans-serif; box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #03030a;
+      background-image: 
+        radial-gradient(ellipse 80% 50% at 10% 0%, rgba(139, 92, 246, 0.25), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 100%, rgba(236, 72, 153, 0.15), transparent);
+      min-height: 100vh;
+      color: white;
+    }
+    .neon {
+      text-shadow: 0 0 8px #e879f9, 0 0 20px #c026d3, 0 0 40px #86198f;
+    }
+    .card {
+      background: rgba(12, 12, 24, 0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(232, 121, 249, 0.2);
+      box-shadow: 0 0 30px rgba(192, 38, 211, 0.15);
+    }
+    .btn-neon {
+      background: linear-gradient(135deg, #c026d3, #7c3aed);
+      box-shadow: 0 0 20px rgba(192, 38, 211, 0.5);
+      transition: 0.2s;
+    }
+    .btn-neon:active { transform: scale(0.96); }
+    .msg-user {
+      background: linear-gradient(135deg, #c026d3, #7c3aed);
+      box-shadow: 0 0 15px rgba(192, 38, 211, 0.3);
+    }
+    .msg-bot {
+      background: rgba(18, 18, 35, 0.9);
+      border: 1px solid rgba(232, 121, 249, 0.25);
+    }
+    .fade { animation: up 0.3s ease; }
+    @keyframes up {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .switch {
+      background: rgba(10, 10, 20, 0.8);
+      border: 1px solid #e879f9;
+      box-shadow: 0 0 15px rgba(232, 121, 249, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <button id="switchBtn" class="fixed top-4 left-4 z-50 switch px-5 py-2.5 rounded-full text-sm font-semibold text-pink-200">
+    صفحه دوم ←
+  </button>
+
+  <div id="page1" class="max-w-xl mx-auto px-4 pt-16 pb-6 flex flex-col h-screen">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-3" 
+           style="background: linear-gradient(135deg, #c026d3, #7c3aed); box-shadow: 0 0 25px rgba(192,38,211,0.5);">
+        <span class="text-3xl font-black">W</span>
+      </div>
+      <h1 class="text-3xl font-extrabold neon text-pink-300">WRATH AI</h1>
+      <p class="text-gray-400 text-xs mt-2">هوش مصنوعی رایگان و قدرتمند • ۱۵ سوال روزانه</p>
+      <p id="remaining" class="text-pink-400 text-sm mt-2 font-medium">باقی‌مانده امروز: ۱۵</p>
+    </div>
+
+    <div id="messages" class="flex-1 overflow-y-auto space-y-3 pb-3"></div>
+
+    <div class="card rounded-2xl p-2 flex items-end gap-2 mt-2">
+      <textarea id="userInput" rows="1" placeholder="هر چیزی بپرس..." 
+        class="flex-1 bg-transparent border-0 text-white px-3 py-2.5 text-sm outline-none resize-none"
+        style="max-height:110px;"></textarea>
+      <button id="sendBtn" class="btn-neon p-3 rounded-xl">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="page2" class="hidden min-h-screen flex items-center justify-center px-4">
+    <div class="w-full max-w-xs text-center">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl mb-6"
+           style="background: linear-gradient(135deg, #c026d3, #7c3aed); box-shadow: 0 0 30px rgba(192,38,211,0.5);">
+        <span class="text-4xl font-black">W</span>
+      </div>
+      <h2 class="text-2xl font-bold neon text-pink-300 mb-8">ارتباط با WRATH</h2>
+      <div class="space-y-4">
+        <a href="https://splus.ir/WRATHBOT" target="_blank" class="block card py-4 rounded-2xl font-medium text-sm">📢 چنل سازنده</a>
+        <a href="https://splus.ir/WRATH_HaMi" target="_blank" class="block card py-4 rounded-2xl font-medium text-sm">👨‍💻 ارتباط با سازنده</a>
+        <a href="https://splus.ir/IShowMohi" target="_blank" class="block card py-4 rounded-2xl font-medium text-sm">🛠️ ارتباط با پشتیبان</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var API_KEY = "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";
+    var MODEL = "llama-3.3-70b-versatile";
+    var MAX_DAILY = 15;
+
+    var page1 = document.getElementById("page1");
+    var page2 = document.getElementById("page2");
+    var switchBtn = document.getElementById("switchBtn");
+    var messages = document.getElementById("messages");
+    var userInput = document.getElementById("userInput");
+    var sendBtn = document.getElementById("sendBtn");
+    var remainingEl = document.getElementById("remaining");
+    var isPage1 = true;
+
+    switchBtn.onclick = function() {
+      isPage1 = !isPage1;
+      if (isPage1) {
+        page1.classList.remove("hidden");
+        page2.classList.add("hidden");
+        switchBtn.innerText = "صفحه دوم ←";
+      } else {
+        page1.classList.add("hidden");
+        page2.classList.remove("hidden");
+        switchBtn.innerText = "→ صفحه چت";
+      }
+    };
+
+    function todayKey() {
+      return "wrath_" + new Date().toISOString().slice(0, 10);
+    }
+    function usedCount() {
+      return parseInt(localStorage.getItem(todayKey()) || "0");
+    }
+    function updateRemaining() {
+      var left = MAX_DAILY - usedCount();
+      remainingEl.innerText = "باقی‌مانده امروز: " + left;
+      sendBtn.disabled = left <= 0;
+    }
+
+    function addMessage(text, isUser) {
+      var div = document.createElement("div");
+      div.className = "rounded-2xl p-3.5 fade " + (isUser ? "msg-user mr-8" : "msg-bot ml-8");
+      var name = isUser ? "تو" : "WRATH";
+      var color = isUser ? "text-pink-100" : "text-pink-300";
+      div.innerHTML = '<p class="text-xs font-medium mb-1 ' + color + '">' + name + '</p><p class="text-sm leading-6" style="white-space:pre-wrap;">' + text + '</p>';
+      messages.appendChild(div);
+      messages.scrollTop = messages.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      var text = userInput.value.trim();
+      if (!text || sendBtn.disabled) return;
+
+      if (usedCount() >= MAX_DAILY) {
+        alert("امروز ۱۵ سوالت تموم شد.");
+        return;
+      }
+
+      addMessage(text, true);
+      userInput.value = "";
+      sendBtn.disabled = true;
+
+      var loading = addMessage("در حال فکر کردن...", false);
+
+      try {
+        var response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + API_KEY
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: [
+              { 
+                role: "system", 
+                content: "تو هوش مصنوعی قدرتمند و مفید به اسم WRATH هستی. همیشه به فارسی جواب بده. جواب‌هات کامل، دقیق و دوستانه باشه." 
+              },
+              { role: "user", content: text }
+            ],
+            temperature: 0.7,
+            max_tokens: 1024
+          })
+        });
+
+        var data = await response.json();
+        loading.remove();
+
+        if (data.choices && data.choices[0] && data.choices[0].message) {
+          addMessage(data.choices[0].message.content, false);
+          localStorage.setItem(todayKey(), usedCount() + 1);
+          updateRemaining();
+        } else {
+          var err = data.error ? data.error.message : "خطای ناشناخته";
+          addMessage("خطا: " + err, false);
+        }
+      } catch (err) {
+        loading.remove();
+        addMessage("خطا در ارتباط با سرور", false);
+      }
+
+      sendBtn.disabled = false;
+    }
+
+    sendBtn.onclick = sendMessage;
+    userInput.onkeydown = function(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    };
+
+    updateRemaining();
+    addMessage("سلام! من WRATH هستم 🔥\nهر سوالی داری بپرس، کامل جواب می‌دم.", false);
+  </script>
+</body>
+</html>
